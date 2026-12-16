@@ -20,6 +20,15 @@ Use a real directory for each model. Name each entry with the SHA-256 digest of 
 
 The [full JSON weight catalog](mfxswitch_weights.json) maps each model’s original filenames to file sizes and SHA-256 digests.
 
+### NVIDIA DLSS Super Resolution Preset E
+
+The `mfx.nvidia.dlss-sr.310.7.0.preset-e` entries identify the packed FP16 files used by
+[DLSS3-MFXSwitch](https://github.com/mfxswitch/dlss3-mfxswitch).
+They were prepared from NGX 310.7.0. The digests cover the converted CNN
+layers and biases (`body.bin`) and reconstruction head (`head.bin`).
+They do not identify a DLL or imply compatibility with other DLSS revisions.
+Import both files locally using their catalog digests.
+
 ## Reading weights
 
 Use the model ID, byte count and digest your implementation expects. Try a local resource first if you have one. For a shared resource, open the complete path to the digest in one operation, following the final symlink. Do not require directory enumeration, a successful parent directory open or a separate readability check. The [reference reader](../src/common/mfxswitch_weights.h) accepts both regular files and links.

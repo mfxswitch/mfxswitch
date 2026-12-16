@@ -18,5 +18,15 @@
       "bytes": 27392,
       "sha256": "4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7"
     }
+  },
+  "mfx.nvidia.dlss-sr.310.7.0.preset-e": {
+    "body.bin": {
+      "bytes": 1897984,
+      "sha256": "2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626"
+    },
+    "head.bin": {
+      "bytes": 4752,
+      "sha256": "20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f"
+    }
   }
 }
