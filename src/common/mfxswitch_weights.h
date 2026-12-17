@@ -39,7 +39,7 @@ static inline std::string sha256_bytes(const void *bytes, size_t length) {
 
 // First three 11-bit groups, most significant bit first. The full digest
 // remains the identity. No additional checksum or hashing step is involved.
-static inline std::string weightName(const std::string &digest) {
+static inline std::string legacyWeightName(const std::string &digest) {
     if (digest.size() != 64 || digest.find_first_not_of("0123456789abcdef") != std::string::npos)
         return {};
     static constexpr const char *words[] = {
@@ -57,6 +57,29 @@ static inline std::string weightName(const std::string &digest) {
         name += '-';
     }
     return name + digest;
+}
+
+// Catalog fingerprints allow direct opens when the manifest supplies only a digest.
+static inline std::string catalogFingerprint(const std::string &digest) {
+    if (digest == "a54e552ff69a3f7199861417f7ae461d1f67f636ab532c6ec9d8ea5d2963735a") return "056009e9906edc52";
+    if (digest == "3c42fc6eabfa9b5b1e489df0e9b2f58e3f9fa22048c584f6839bb27d32a0640e") return "c50c122c9bc211ff";
+    if (digest == "4b9898da719dc2dca5dc45fd71dec5f80bdb9886a580fe3038af59efe637d55e") return "3ab7b680cac025fd";
+    if (digest == "4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7") return "e2079488e6468028";
+    if (digest == "2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626") return "abd12bd357ec1a63";
+    if (digest == "20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f") return "92b2a2dcf2f9cd50";
+    if (digest == "ddaa59cd82deed53bad9d65b82b454f1439fc4875e4220b3ffafafb6cd0296a1") return "408b5dd4f181ebf1";
+    if (digest == "305f4c6773d1cb333b577094e28a46beb1867898716d8290121862a2cb06e773") return "055684116190b7e7";
+    return {};
+}
+
+static inline std::string weightName(const std::string &digest, std::string fingerprint = {}) {
+    auto name = legacyWeightName(digest);
+    if (name.empty()) return {};
+    if (fingerprint.empty()) fingerprint = catalogFingerprint(digest);
+    if (fingerprint.empty()) return name;
+    if (fingerprint.size() != 16 || fingerprint.find_first_not_of("0123456789abcdef") != std::string::npos)
+        return {};
+    return name.insert(name.size() - 64, fingerprint + "-");
 }
 
 // Read from one descriptor and hash the actual bytes the caller will use.
@@ -81,7 +104,8 @@ static inline NSData *readAndClose(int fd, size_t size, const std::string &diges
 }
 
 static inline NSData *resolve(NSString *local, const std::string &modelID, size_t size,
-                              const std::string &digest, NSString *testRegistry = nil) {
+                              const std::string &digest, NSString *testRegistry = nil,
+                              const std::string &fingerprint = {}) {
     if (digest.size() != 64 || digest.find_first_not_of("0123456789abcdef") != std::string::npos)
         return nil;
     if (local) {
@@ -103,15 +127,20 @@ static inline NSData *resolve(NSString *local, const std::string &modelID, size_
     // directory access to read a known digest.
     struct stat st;
     if (lstat(folder.fileSystemRepresentation, &st) == 0 && !S_ISDIR(st.st_mode)) return nil;
-    NSString *path = [folder stringByAppendingPathComponent:@(weightName(digest).c_str())];
-    int fd = open(path.fileSystemRepresentation, O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
-    if (fd < 0 && errno == ENOENT) {
-        // Older installations used the bare digest in the same model folder.
-        path = [folder stringByAppendingPathComponent:@(digest.c_str())];
-        fd = open(path.fileSystemRepresentation, O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
+    const auto current = weightName(digest, fingerprint);
+    if (current.empty()) return nil;
+    const auto legacy = legacyWeightName(digest);
+    const std::string names[] = {current, legacy, digest};
+    for (int i = current == legacy ? 1 : 0; i < 3; ++i) {
+        const auto &name = names[i];
+        NSString *path = [folder stringByAppendingPathComponent:@(name.c_str())];
+        int fd = open(path.fileSystemRepresentation, O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
+        if (fd >= 0) return readAndClose(fd, size, digest);
+        if (errno != ENOENT) return nil;
     }
-    return readAndClose(fd, size, digest);
+    return nil;
 #else
+    (void)fingerprint;
     (void)testRegistry;
     (void)modelID;
     return nil;

@@ -7,30 +7,64 @@ MFXSwitch Weights defines a standard for sharing model weights across implementa
 On macOS, store each model’s weights in a folder named after its well-known model ID. No registry entry or local manifest is required.
 
 Use a real directory for each model. Name each weight file or final symlink
-`word1-word2-word3-<sha256>` without an extension. The three words help people
+`word1-word2-word3-<fingerprint>-<sha256>` without an extension. The three words help people
 recognize files in Finder. Always compare the full digest to establish identity.
 
 ## BIP39-SHA filenames
 
 1. Compute SHA-256 over the file bytes once. Encode all 32 bytes as 64 lowercase hexadecimal characters.
 2. Read the first 33 digest bits from left to right, most significant bit first. Split them into three consecutive 11-bit unsigned integers.
-3. Use each as a zero-based index into the [BIP39 English list](https://github.com/bitcoin/bips/blob/master/bip-0039/english.txt). Join the three lowercase words and the entire hex digest with ASCII hyphens.
+3. Use each as a zero-based index into the [BIP39 English list](https://github.com/bitcoin/bips/blob/master/bip-0039/english.txt). Keep the three lowercase words in order.
+4. Compute the rolling fingerprint described below over the first 64 bytes of the installed file, or all bytes if shorter.
+5. Join the three words, the 16-digit fingerprint and the entire 64-digit SHA-256 with ASCII hyphens.
 
 The prefix uses only the BIP39 word list and bit ordering. No mnemonic checksum or seed derivation is needed. For example, 32 zero bits followed by a one bit give indices 0, 0, 1 and the prefix `abandon-abandon-ability-`.
 
-Run `python3 tools/weight_name.py FILE` or `python3 tools/weight_name.py --sha256 DIGEST` offline to print the filename. The [JSON catalog](mfxswitch_weights.json) maps each model ID to these filenames. Each record gives `bytes`, `sha256` and an optional descriptive `name`. Never use the descriptive name to locate shared weights.
+### Rolling fingerprint
+
+Read unsigned bytes in file order. Start with `h = 0`. For each byte `b`, compute
+`h = (h * 1000003 + b) mod 2^64`. Format the result as exactly 16 lowercase
+hexadecimal digits, most significant digit first, including leading zeros.
+Do not pad short files. For example, the four ASCII bytes `test` produce
+`49d6dac7d53cbed6`. The bytes 0 through 63 in ascending order produce
+`cd7e5e8b9f108f20`. Appending bytes to that 64-byte sequence changes
+the digest but leaves the fingerprint unchanged.
+
+A scanner looking for a verbatim file of known length can roll a window of
+`n = min(64, bytes)` bytes through a larger container. Precompute
+`factor = 1000003^n mod 2^64`. For each one-byte advance, compute
+`h = (h * 1000003 + incoming - outgoing * factor) mod 2^64`.
+On a match, check that the entire candidate fits and verify its full SHA-256.
+Continue scanning after a false match. Identical headers and fingerprint
+collisions are allowed. Neither the fingerprint nor the three words establish identity.
+
+The fingerprint always describes the final weight file. Extractors that
+decompress, convert or reorder data need separate source markers. For example,
+the Preset E fingerprints describe packed FP16 files, not the DLL's FP32 tensors.
+
+### Catalog and offline tools
+
+Run `python3 tools/weight_name.py FILE` or, with both values already known,
+`python3 tools/weight_name.py --sha256 DIGEST --fingerprint HEX`.
+The [JSON catalog](mfxswitch_weights.json) maps each model ID to these filenames.
+Each record gives `bytes`, `sha256`, `fingerprint` and an optional descriptive
+`name`. Never use the descriptive name to locate shared weights. A digest alone
+cannot supply a fingerprint without a catalog lookup.
 
 ```text
 /Library/Application Support/MFXSwitch/weights/sha256/
 ├── mfx.amd.fsr.4.1.1/
-│   ├── pipe-increase-episode-a54e552ff69a3f7199861417f7ae461d1f67f636ab532c6ec9d8ea5d2963735a  # initializers.bin
-│   └── detail-blood-brick-3c42fc6eabfa9b5b1e489df0e9b2f58e3f9fa22048c584f6839bb27d32a0640e  # initializers-ultraperformance.bin
+│   ├── pipe-increase-episode-056009e9906edc52-a54e552ff69a3f7199861417f7ae461d1f67f636ab532c6ec9d8ea5d2963735a  # initializers.bin
+│   └── detail-blood-brick-c50c122c9bc211ff-3c42fc6eabfa9b5b1e489df0e9b2f58e3f9fa22048c584f6839bb27d32a0640e  # initializers-ultraperformance.bin
 ├── mfx.amd.fsr.4.1.2/
-│   ├── entire-shadow-custom-4b9898da719dc2dca5dc45fd71dec5f80bdb9886a580fe3038af59efe637d55e  # initializers-lite.bin
-│   └── era-rich-enter-4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7  # initializers-lite-ultraperformance.bin
-└── mfx.nvidia.dlss-sr.310.7.0.preset-e/
-    ├── clock-drop-myth-2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626  # body.bin
-    └── camp-focus-again-20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f  # head.bin
+│   ├── entire-shadow-custom-3ab7b680cac025fd-4b9898da719dc2dca5dc45fd71dec5f80bdb9886a580fe3038af59efe637d55e  # initializers-lite.bin
+│   └── era-rich-enter-e2079488e6468028-4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7  # initializers-lite-ultraperformance.bin
+├── mfx.nvidia.dlss-sr.310.7.0.preset-e/
+│   ├── clock-drop-myth-abd12bd357ec1a63-2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626  # body.bin
+│   └── camp-focus-again-92b2a2dcf2f9cd50-20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f  # head.bin
+└── mfx.nvidia.dlss-sr.310.8.0.preset-k/
+    ├── tank-fan-inflict-408b5dd4f181ebf1-ddaa59cd82deed53bad9d65b82b454f1439fc4875e4220b3ffafafb6cd0296a1  # weights.bin
+    └── core-whip-border-055684116190b7e7-305f4c6773d1cb333b577094e28a46beb1867898716d8290121862a2cb06e773  # constants.bin
 ```
 
 ### NVIDIA DLSS Super Resolution Preset E
@@ -42,16 +76,25 @@ layers and biases (`body.bin`) and reconstruction head (`head.bin`).
 They do not identify a DLL or imply compatibility with other DLSS revisions.
 Import both files locally using their catalog digests.
 
+### NVIDIA DLSS Super Resolution Preset K
+
+`mfx.nvidia.dlss-sr.310.8.0.preset-k` uses both original extracted files from
+`DLSS_SR_Feature1_Quality_K` in NGX 310.8.0. The catalog identifies
+`weights.bin` and `constants.bin` before any renderer-specific packing.
+Import both unchanged. Providers supply the verified bytes to plugins,
+which may derive private layer layouts in memory. Keep those layouts
+out of the shared store.
+
 ## Reading weights
 
-Use the model ID, byte count and digest your implementation expects. Try a local resource first if you have one. For a shared resource, open the complete path to the BIP39–SHA filename in one operation, following the final symlink. Do not require directory enumeration, a successful parent directory open or a separate readability check. The [reference reader](../src/common/mfxswitch_weights.h) accepts both regular files and links.
+Use the model ID, byte count and digest your implementation expects. Take the fingerprint from the catalog or plugin manifest. Try a local resource first if you have one. For a shared resource, open the complete path to the BIP39–SHA filename in one operation, following the final symlink. Do not require directory enumeration, a successful parent directory open or a separate readability check. The [reference reader](../src/common/mfxswitch_weights.h) accepts both regular files and links.
 
-Check the open descriptor for a regular file and the expected size. Read at most that size and verify the SHA-256 of the bytes you will use. Keep those verified bytes rather than reopening the path. Treat missing, inaccessible, broken or mismatched entries as unavailable. Readers leave the store unchanged. If opening the new path returns ENOENT, try the legacy bare SHA-256 filename in the same model directory with the same validation. Never substitute a legacy file for an opened file that failed verification.
+Check the open descriptor for a regular file and the expected size. Read at most that size and verify the SHA-256 of the bytes you will use. Keep those verified bytes rather than reopening the path. Treat missing, inaccessible, broken or mismatched entries as unavailable. Readers leave the store unchanged. On ENOENT, try `word1-word2-word3-<sha256>` and then the bare SHA-256 in the same directory. If no fingerprint is known, start with the first legacy name. Apply the same checks at each step and stop on any error other than ENOENT. Never substitute a legacy file for an opened file that failed verification.
 
 ## Installing shared weights
 
 Use the [machine-wide registry directory](MFXSWITCH_REGISTRY.md#machine-wide-access). All accounts share this store. FSR4Mac verifies and copies the Full and Lite common and Ultra Performance initializers on first launch by an administrator. Regular files remain available when the supplying app moves or is removed.
 
-Use the new names for new files, including root entries in ZIP weight sets. Importers should also accept legacy bare digest members. Keep existing plain SHA-256 files for older readers. Publish complete entries atomically. Reuse matching files and valid links. Report conflicts without overwriting them. Never write through a symlink. Keep the files readable by all accounts and restrict changes to administrators.
+Use the new names for new files, including root entries in ZIP weight sets. Importers should also accept both legacy names. Preserve existing files for older readers. Publish complete entries atomically. Reuse matching files and valid links. Report conflicts without overwriting them. Never write through a symlink. Keep the files readable by all accounts and restrict changes to administrators.
 
 On macOS 27, a sandboxed test game could read regular files under `/Library/Application Support/`. Access to a provider does not guarantee access to every weight or symlink target. Treat inaccessible weights as unavailable. iOS games use packaged resources and never consult this store.

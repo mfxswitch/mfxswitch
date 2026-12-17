@@ -1,38 +1,58 @@
 {
   "mfx.amd.fsr.4.1.1": {
-    "pipe-increase-episode-a54e552ff69a3f7199861417f7ae461d1f67f636ab532c6ec9d8ea5d2963735a": {
+    "pipe-increase-episode-056009e9906edc52-a54e552ff69a3f7199861417f7ae461d1f67f636ab532c6ec9d8ea5d2963735a": {
       "name": "initializers.bin",
       "bytes": 131072,
-      "sha256": "a54e552ff69a3f7199861417f7ae461d1f67f636ab532c6ec9d8ea5d2963735a"
+      "sha256": "a54e552ff69a3f7199861417f7ae461d1f67f636ab532c6ec9d8ea5d2963735a",
+      "fingerprint": "056009e9906edc52"
     },
-    "detail-blood-brick-3c42fc6eabfa9b5b1e489df0e9b2f58e3f9fa22048c584f6839bb27d32a0640e": {
+    "detail-blood-brick-c50c122c9bc211ff-3c42fc6eabfa9b5b1e489df0e9b2f58e3f9fa22048c584f6839bb27d32a0640e": {
       "name": "initializers-ultraperformance.bin",
       "bytes": 131072,
-      "sha256": "3c42fc6eabfa9b5b1e489df0e9b2f58e3f9fa22048c584f6839bb27d32a0640e"
+      "sha256": "3c42fc6eabfa9b5b1e489df0e9b2f58e3f9fa22048c584f6839bb27d32a0640e",
+      "fingerprint": "c50c122c9bc211ff"
     }
   },
   "mfx.amd.fsr.4.1.2": {
-    "entire-shadow-custom-4b9898da719dc2dca5dc45fd71dec5f80bdb9886a580fe3038af59efe637d55e": {
+    "entire-shadow-custom-3ab7b680cac025fd-4b9898da719dc2dca5dc45fd71dec5f80bdb9886a580fe3038af59efe637d55e": {
       "name": "initializers-lite.bin",
       "bytes": 27392,
-      "sha256": "4b9898da719dc2dca5dc45fd71dec5f80bdb9886a580fe3038af59efe637d55e"
+      "sha256": "4b9898da719dc2dca5dc45fd71dec5f80bdb9886a580fe3038af59efe637d55e",
+      "fingerprint": "3ab7b680cac025fd"
     },
-    "era-rich-enter-4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7": {
+    "era-rich-enter-e2079488e6468028-4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7": {
       "name": "initializers-lite-ultraperformance.bin",
       "bytes": 27392,
-      "sha256": "4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7"
+      "sha256": "4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7",
+      "fingerprint": "e2079488e6468028"
     }
   },
   "mfx.nvidia.dlss-sr.310.7.0.preset-e": {
-    "clock-drop-myth-2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626": {
+    "clock-drop-myth-abd12bd357ec1a63-2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626": {
       "name": "body.bin",
       "bytes": 1897984,
-      "sha256": "2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626"
+      "sha256": "2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626",
+      "fingerprint": "abd12bd357ec1a63"
     },
-    "camp-focus-again-20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f": {
+    "camp-focus-again-92b2a2dcf2f9cd50-20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f": {
       "name": "head.bin",
       "bytes": 4752,
-      "sha256": "20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f"
+      "sha256": "20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f",
+      "fingerprint": "92b2a2dcf2f9cd50"
+    }
+  },
+  "mfx.nvidia.dlss-sr.310.8.0.preset-k": {
+    "tank-fan-inflict-408b5dd4f181ebf1-ddaa59cd82deed53bad9d65b82b454f1439fc4875e4220b3ffafafb6cd0296a1": {
+      "name": "weights.bin",
+      "bytes": 3545824,
+      "sha256": "ddaa59cd82deed53bad9d65b82b454f1439fc4875e4220b3ffafafb6cd0296a1",
+      "fingerprint": "408b5dd4f181ebf1"
+    },
+    "core-whip-border-055684116190b7e7-305f4c6773d1cb333b577094e28a46beb1867898716d8290121862a2cb06e773": {
+      "name": "constants.bin",
+      "bytes": 524288,
+      "sha256": "305f4c6773d1cb333b577094e28a46beb1867898716d8290121862a2cb06e773",
+      "fingerprint": "055684116190b7e7"
     }
   }
 }
