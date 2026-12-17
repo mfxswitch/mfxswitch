@@ -31,6 +31,15 @@ A game’s static SDK controls when the provider starts, even if a launcher inje
 
 With direct injection or the modeless launcher, the provider starts itself when it loads. Use `MFXSwitchInspectProvider()` to read metadata without executing the provider.
 
+## Supply a runtime for personal builds
+
+To support [local Mac and iOS builds](MFXSWITCH_RECOMPILATIONS.md), place the static frameworks under the [provider root](MFXSWITCH_REGISTRY.md#provider-files). Both expose the same game API.
+
+- **macOS** — Copy `MFXSwitchRuntime.xcframework/macos-arm64_x86_64/MFXSwitchRuntime.framework` from the modeless Runtime SDK to `macOS/MFXSwitchRuntime.framework`. Preserve the versioned directory and symlinks. The game links this framework and loads your provider at launch.
+- **iOS** — Supply the arm64 device framework at `iOS/MFXSwitchRuntime.framework` with your implementation and its `MFXSwitch.bundle` resources. Describe it in the [iOS manifest fields](MFXSWITCH_REGISTRY.md#ios-manifest-fields).
+
+If an iOS model needs [shared weights](MFXSWITCH_WEIGHTS.md#reading-weights) installed on the build Mac, copy the verified weight files into `MFXSwitch.bundle` when preparing the personal build. The device can’t access the Mac’s shared store, so resolve any symlinks and bundle the file contents.
+
 ## Implement your provider
 
 Start by changing the provider ID and name in `manifest.json`. For temporal upscaling, keep the model IDs, display names and order in sync with the `models` array in `Provider.m`. The example manifest looks like this.

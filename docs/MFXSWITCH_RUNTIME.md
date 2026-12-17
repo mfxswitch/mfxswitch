@@ -1,6 +1,6 @@
 # MFXSwitch Runtime SDK
 
-Include the MFXSwitch Runtime SDK in your game or recompilation to let players use third-party upscalers and frame generators through MetalFX. Your renderer keeps making the same MetalFX calls. The modeless Runtime SDK loads a provider and forwards model selections to it. The provider installs the MetalFX hooks. When the game bundles models, the Runtime SDK installs the hooks itself and routes calls to the selected implementation.
+Include the MFXSwitch Runtime SDK in your game or recompilation to let players use third-party upscalers and frame generators through MetalFX. Your renderer keeps making the same MetalFX calls. On macOS, the modeless Runtime SDK loads the system-wide provider, which handles model selection and installs the MetalFX hooks. When the game bundles models, the Runtime SDK installs the hooks itself and routes calls to the selected implementation.
 
 Players can install a provider to use new models without waiting for a game update. For example, a provider can supply an FSR or DLSS port that relies on model weights you can’t redistribute with your game.
 
@@ -12,7 +12,9 @@ Players can install a provider to use new models without waiting for a game upda
 
 ## Set up the Runtime SDK on macOS
 
-The Runtime SDK supports Apple silicon Macs running macOS 26 or later. Individual models may have additional hardware requirements. Choose exactly one package per project. Both packages define the same modules and launcher product. Extract the SDK archive. In Xcode, add the folder containing `Package.swift` as a local package and select the product with the same name as the package for your game target. Link the static SDK directly into the game executable, once per process.
+The Runtime SDK supports Apple silicon Macs running macOS 26 or later. Individual models may have additional hardware requirements. For [personal builds](MFXSWITCH_RECOMPILATIONS.md), check the provider root for `macOS/MFXSwitchRuntime.framework`. If present, link that static framework directly and skip the package setup below.
+
+For SDK downloads, choose exactly one package per project. Both packages define the same modules and launcher product. Extract the SDK archive. In Xcode, add the folder containing `Package.swift` as a local package and select the product with the same name as the package for your game target. Link the static SDK directly into the game executable, once per process.
 
 | Package | Bundled upscalers |
 | --- | --- |
@@ -63,7 +65,7 @@ The modeless Runtime SDK has no resource bundle. It can register an implementati
 
 ### Offer a model picker
 
-Start with **MFXSwitch Default**. Enumerate the models with `MFXSwitchGetModelCount()` and `MFXSwitchGetModel(i)`. The combined list shows each exact, case-sensitive ID once. If the provider and the game both supply that ID, the provider takes precedence. Each `MFXSwitchModel` contains an `identifier`, a display `name` and an optional `derivedFrom` ID. Display each model’s `name`. Save its `identifier` instead of its index. For a provider-specific model, also save the provider ID and check it before restoring the choice.
+On iOS, build the picker from the models bundled in the app. See the [model selection API](MFXSWITCH_MODEL_SELECTION.md) for a complete example. Start with **MFXSwitch Default**. Enumerate the models with `MFXSwitchGetModelCount()` and `MFXSwitchGetModel(i)`. The list shows each exact, case-sensitive ID once. Each `MFXSwitchModel` contains an `identifier`, a display `name` and an optional `derivedFrom` ID. Display each model’s `name`. Save its `identifier` instead of its index. For a provider-specific model, also save the provider ID and check it before restoring the choice.
 
 | Choice | Call |
 | --- | --- |
@@ -71,6 +73,6 @@ Start with **MFXSwitch Default**. Enumerate the models with `MFXSwitchGetModelCo
 | System MetalFX | `MFXSwitchSelectModel(MFXSWITCH_MODEL_SYSTEM)` |
 | Specific model | `MFXSwitchSelectModel(model->identifier)` |
 
-If `MFXSwitchSelectModel` returns false, the previous selection stays active. On macOS, Default follows a provider loaded later. An explicit choice keeps its original implementation. Refresh the list after loading a provider. Selecting an ID again uses the refreshed list. System MetalFX applies only to ordinary temporal upscaling. Denoising and frame generation are independent.
+If `MFXSwitchSelectModel` returns false, the previous selection stays active. System MetalFX applies only to ordinary temporal upscaling. Denoising and frame generation are independent.
 
-`MFXSwitchGetSelectedModel()` returns the requested ID, `NULL` for Default or `"system"` for System MetalFX. In Swift, pass `nil` to select Default. `MFXSwitchGetSelectedModelSource()` returns Bundled or Provider for a specific model and Automatic otherwise. These values describe the player’s choice. A particular frame can still fall back to MetalFX.
+`MFXSwitchGetSelectedModel()` returns the requested ID, `NULL` for Default or `"system"` for System MetalFX. In Swift, pass `nil` to select Default. `MFXSwitchGetSelectedModelSource()` returns Bundled for a specific model and Automatic otherwise. These values describe the player’s choice. A particular frame can still fall back to MetalFX.

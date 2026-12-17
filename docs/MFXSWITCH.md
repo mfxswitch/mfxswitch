@@ -18,6 +18,7 @@ On macOS, games and launchers can bundle models so players can use them without 
 
 | Guide | Integration |
 | --- | --- |
+| [Personal Mac and iOS builds](MFXSWITCH_RECOMPILATIONS.md) | Link the Mac and iOS static frameworks supplied by one provider. |
 | [Runtime SDK](MFXSWITCH_RUNTIME.md) | Your game or recompilation can use third-party upscalers through its existing MetalFX calls. |
 | [MFXSwitch integration for game launchers](MFXSWITCH_LAUNCHER.md) | Your launcher can inject the runtime to give players access to FSR 4 and DLSS in MetalFX games, including Windows games that route DLSS calls through MetalFX. |
 | [Provider SDK](MFXSWITCH_PROVIDER.md) | Your provider can supply upscaling or frame generation across compatible games. |
@@ -27,6 +28,7 @@ On macOS, games and launchers can bundle models so players can use them without 
 | Specification | Coverage |
 | --- | --- |
 | [Architecture](MFXSWITCH_ARCHITECTURE.md) | Diagrams showing how games and launchers use the runtime, bundled models and providers |
+| [Model selection API](MFXSWITCH_MODEL_SELECTION.md) | Populate a temporal upscaler picker and restore the player’s choice. |
 | [Registry](MFXSWITCH_REGISTRY.md) | Provider registration, manifest fields and well-known model IDs |
 | [Weights](MFXSWITCH_WEIGHTS.md) | Shared weight storage and file verification |
 | [Upscaler plugins (draft)](MFXSWITCH_PLUGINS.md) | Optional macOS bundle format and provider interface for individual models |

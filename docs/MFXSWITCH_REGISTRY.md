@@ -22,7 +22,10 @@ The example above makes `com.example.upscaler` the default. If the app moves, th
 | `manifest.json` | Provider identity, capabilities and model catalog |
 | `lib/libMFXSwitchProvider.dylib` | macOS provider for Runtime SDK use or direct injection |
 | `lib/libMFXSwitchRuntime.dylib` | Optional modeless loader for [game launchers](MFXSWITCH_LAUNCHER.md) |
+| `macOS/MFXSwitchRuntime.framework` | Optional static macOS runtime with headers and no bundled models |
 | `iOS/MFXSwitchRuntime.framework` | Optional static iOS framework for IPA builders, including headers and model resources |
+
+Providers supporting [personal builds](MFXSWITCH_RECOMPILATIONS.md) should supply the static framework for each supported target. Builders check each path independently. The launcher dylib and the macOS framework serve different purposes. Only the framework supplies the game’s linkable runtime API.
 
 ## Provider discovery
 
@@ -31,6 +34,15 @@ The example above makes `com.example.upscaler` the default. If the app moves, th
 `MFXSwitchInitialize()` tries only the default provider. If it’s missing, inaccessible or incompatible, the runtime uses bundled models if available and otherwise falls back to system MetalFX. Once loaded, a provider stays active for the life of the process. Changing the default affects future launches.
 
 **Other providers.** Use `providers/<id>` for a known provider. For a picker, `MFXSwitchListProviders()` returns the default first, followed by other visible providers in ID order. It skips duplicate IDs and library paths. Entries remain valid until you release the list with `MFXSwitchReleaseProviderList()`.
+
+### Provider discovery for build tools
+
+Use the provider root supplied by the caller. If it lacks the required build inputs, report what’s missing. When no root is supplied, a builder that supports automatic discovery can use this search order.
+
+1. Check `/Library/Application Support/MFXSwitch/default/` directly. Verify that the manifest and static framework support the target platform. For iOS, also check the [iOS manifest fields](#ios-manifest-fields) and bundled resources.
+2. If that directory is unavailable or unsuitable, check other registrations under `/Library/Application Support/MFXSwitch/providers/` for a compatible provider. If none qualify, ask the caller for a provider root.
+
+Resolve the chosen directory once and use it for all build inputs. This choice applies only to the build. It leaves the system-wide selection unchanged.
 
 ### Machine-wide access
 

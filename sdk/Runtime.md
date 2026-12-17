@@ -2,7 +2,7 @@
 
 The static `MFXSwitchRuntime.xcframework` contains a universal macOS framework (arm64 and x86_64) and an arm64 iOS device framework. Target macOS 26 or iOS 26 and later. This package has no model weights.
 
-SDK version 2.0.0 uses provider ABI 3 and static runtime ABI 4. Use matching headers and libraries. Rebuild games using earlier preview headers. The modeless macOS SDK requires a provider built with activation support (`mfxswitch_start_provider_v1`). The SDK forwards the game’s selections to the provider, which installs the MetalFX hooks.
+SDK version 2.0.0 uses provider ABI 3 and static runtime ABI 4. Use matching headers and libraries. Rebuild games using earlier preview headers. The modeless macOS SDK requires a provider built with activation support (`mfxswitch_start_provider_v1`). The provider handles model selection and installs the MetalFX hooks.
 
 ## Before building
 
@@ -30,7 +30,7 @@ Add `MFXSwitchRuntime.xcframework` to the game executable and choose **Do Not Em
 
 For command-line builds, pass `-F <slice> -framework MFXSwitchRuntime -framework Foundation -framework Metal -framework MetalFX -lc++`. Use the `macos-arm64_x86_64` directory inside the XCFramework on macOS and also link Security. For iOS devices use `ios-arm64`.
 
-On macOS the runtime follows the user's default provider and falls back to system MetalFX. To offer a picker, enumerate `MFXSwitchGetModelCount()` and `MFXSwitchGetModel(i)`. Pass a model identifier to `MFXSwitchSelectModel`, NULL to follow the default, or "system" for MetalFX.
+On macOS, call `MFXSwitchInitialize()` and let the system-wide provider handle model selection. If the provider is unavailable, the game uses system MetalFX.
 
 On iOS the runtime supports temporal upscaling only. Register your own implementation with `MFXSwitchRegisterBundledModels` from `<MFXSwitchRuntime/MFXSwitchProvider.h>` before initialization. Without a bundled implementation the game uses MetalFX. For built-in FSR 4 use the Runtime Bundled SDK.
 
