@@ -2,6 +2,21 @@
 
 MFXSwitch Weights defines a standard for sharing model weights across implementations of well-known upscalers. Players can add weights once and reuse them across compatible versions and forks, including those maintained by other developers.
 
+## Verbatim weights
+
+Shared weights must preserve the original model bytes exactly. Catalog each
+source weight file or contiguous tensor range verbatim. For example, if a DLL
+stores matrices and biases separately, give each distinct tensor its own entry.
+Compute the byte count, fingerprint and SHA-256 over those original bytes.
+Managers must preserve them unchanged during import and export.
+
+The model implementation must perform any packing at runtime using verified
+source bytes. This includes converting precision, transposing tensors,
+reordering channels and combining tensors into GPU buffers. A plugin can pack
+once during initialization and reuse the buffers across frames. Keep these
+layouts private to the implementation. Do not include them in the catalog,
+shared store, weight sets or plugin weight requirements.
+
 ## macOS storage
 
 On macOS, store each model’s weights in a folder named after its well-known model ID. No registry entry or local manifest is required.
@@ -37,10 +52,6 @@ A scanner looking for a verbatim file of known length can roll a window of
 On a match, check that the entire candidate fits and verify its full SHA-256.
 Continue scanning after a false match. Identical headers and fingerprint
 collisions are allowed. Neither the fingerprint nor the three words establish identity.
-
-The fingerprint always describes the final weight file. Extractors that
-decompress, convert or reorder data need separate source markers. For example,
-the Preset E fingerprints describe packed FP16 files, not the DLL's FP32 tensors.
 
 ### Catalog and offline tools
 

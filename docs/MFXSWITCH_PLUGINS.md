@@ -19,7 +19,7 @@ Example.mfxplugin/
 
 Set `CFBundlePackageType` to `BNDL`, `CFBundleExecutable` to the executable filename, `CFBundleVersion` to a build version string and `CFBundleIdentifier` to a stable reverse-DNS plugin ID. Keep that ID across updates. The model ID identifies the renderer in the game’s catalog and may differ from the plugin ID.
 
-This example declares a model that uses one shared initializer. List every required weight, including ones needed only for certain quality modes.
+This example declares a model that uses one shared initializer. List every required [verbatim weight](MFXSWITCH_WEIGHTS.md#verbatim-weights), including ones needed only for certain quality modes. Use the original byte counts and digests in the manifest. Perform any conversion or packing inside the plugin at runtime using the verified bytes returned by the provider.
 
 ```json
 {
