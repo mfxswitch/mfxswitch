@@ -74,8 +74,7 @@ cannot supply a fingerprint without a catalog lookup.
 │   ├── clock-drop-myth-abd12bd357ec1a63-2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626  # body.bin
 │   └── camp-focus-again-92b2a2dcf2f9cd50-20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f  # head.bin
 └── mfx.nvidia.dlss-sr.310.8.0.preset-k/
-    ├── tank-fan-inflict-408b5dd4f181ebf1-ddaa59cd82deed53bad9d65b82b454f1439fc4875e4220b3ffafafb6cd0296a1  # weights.bin
-    └── core-whip-border-055684116190b7e7-305f4c6773d1cb333b577094e28a46beb1867898716d8290121862a2cb06e773  # constants.bin
+    └── weekend-giggle-rent-5c09d1e158411663-f90c3ed97e346be6700fb2dde9e8342e285d6f87846bd24921d0c24ab0073491  # preset-k.tensors.base64
 ```
 
 ### NVIDIA DLSS Super Resolution Preset E
@@ -88,13 +87,14 @@ They do not identify a DLL or imply compatibility with other DLSS revisions.
 Import both files locally using their catalog digests.
 
 ### NVIDIA DLSS Super Resolution Preset K
-
-`mfx.nvidia.dlss-sr.310.8.0.preset-k` uses both original extracted files from
-`DLSS_SR_Feature1_Quality_K` in NGX 310.8.0. The catalog identifies
-`weights.bin` and `constants.bin` before any renderer-specific packing.
-Import both unchanged. Providers supply the verified bytes to plugins,
-which may derive private layer layouts in memory. Keep those layouts
-out of the shared store.
+For `mfx.nvidia.dlss-sr.310.8.0.preset-k`, preserve the contiguous
+4,325,996-byte tensor block from the 310.8.0.0 `nvngx_dlss.dll`
+(SHA-256 `c85f971ce023c9f3492fc7455f0b01a24ba18ea39636407a846902c4360b0b7e`).
+In this build it spans file offsets [`0x5612d0`, `0x98153c`).
+Include all 134 Base64 strings with their original intervening zero
+padding. Stop after the final encoded character. Verify the complete
+block by digest. The plugin decodes and packs the tensors at activation.
+The earlier GPU upload dumps are incompatible with this source format.
 
 ## Reading weights
 

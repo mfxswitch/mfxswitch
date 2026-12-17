@@ -67,8 +67,7 @@ static inline std::string catalogFingerprint(const std::string &digest) {
     if (digest == "4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7") return "e2079488e6468028";
     if (digest == "2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626") return "abd12bd357ec1a63";
     if (digest == "20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f") return "92b2a2dcf2f9cd50";
-    if (digest == "ddaa59cd82deed53bad9d65b82b454f1439fc4875e4220b3ffafafb6cd0296a1") return "408b5dd4f181ebf1";
-    if (digest == "305f4c6773d1cb333b577094e28a46beb1867898716d8290121862a2cb06e773") return "055684116190b7e7";
+    if (digest == "f90c3ed97e346be6700fb2dde9e8342e285d6f87846bd24921d0c24ab0073491") return "5c09d1e158411663";
     return {};
 }
 
