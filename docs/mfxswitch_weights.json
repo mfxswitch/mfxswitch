@@ -48,5 +48,13 @@
       "sha256": "f90c3ed97e346be6700fb2dde9e8342e285d6f87846bd24921d0c24ab0073491",
       "fingerprint": "5c09d1e158411663"
     }
+  },
+  "mfx.intel.xess.2.0.2.68": {
+    "snake-around-congress-fe9c7433d1c6f744-cd2184bc24e866b9fec40cfcde65ccaf73928d9a39ebd1efdbfffa6d528aec5f": {
+      "name": "xess-xmx.bin",
+      "bytes": 291744,
+      "sha256": "cd2184bc24e866b9fec40cfcde65ccaf73928d9a39ebd1efdbfffa6d528aec5f",
+      "fingerprint": "fe9c7433d1c6f744"
+    }
   }
 }

@@ -70,12 +70,25 @@ cannot supply a fingerprint without a catalog lookup.
 ├── mfx.amd.fsr.4.1.2/
 │   ├── entire-shadow-custom-3ab7b680cac025fd-4b9898da719dc2dca5dc45fd71dec5f80bdb9886a580fe3038af59efe637d55e  # initializers-lite.bin
 │   └── era-rich-enter-e2079488e6468028-4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7  # initializers-lite-ultraperformance.bin
+├── mfx.intel.xess.2.0.2.68/
+│   └── snake-around-congress-fe9c7433d1c6f744-cd2184bc24e866b9fec40cfcde65ccaf73928d9a39ebd1efdbfffa6d528aec5f  # xess-xmx.bin
 ├── mfx.nvidia.dlss-sr.310.7.0.preset-e/
 │   ├── clock-drop-myth-abd12bd357ec1a63-2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626  # body.bin
 │   └── camp-focus-again-92b2a2dcf2f9cd50-20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f  # head.bin
 └── mfx.nvidia.dlss-sr.310.8.0.preset-k/
     └── weekend-giggle-rent-5c09d1e158411663-f90c3ed97e346be6700fb2dde9e8342e285d6f87846bd24921d0c24ab0073491  # preset-k.tensors.base64
 ```
+
+### Intel XeSS Super Resolution XMX
+
+`mfx.intel.xess.2.0.2.68` identifies the XMX network in Intel XeSS SDK 3.0.2.
+The reference `bin/libxess.dll` has version 2.0.2.68 and SHA-256
+`251659dd84a3e84de67c886a4186e01f3eca49b00641906fe38bb6b807e5d5b7`.
+Preserve the 291,744 bytes starting at file offset `0x355730` in this build.
+This contiguous bank contains INT8 filters, FP32 biases and FP32 scales.
+Verify the complete bank against the catalog before use. A plugin can
+repack it for its compute backend at runtime. This entry excludes the
+separate DP4a path.
 
 ### NVIDIA DLSS Super Resolution Preset E
 

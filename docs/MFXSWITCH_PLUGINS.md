@@ -19,6 +19,15 @@ Example.mfxplugin/
 
 Set `CFBundlePackageType` to `BNDL`, `CFBundleExecutable` to the executable filename, `CFBundleVersion` to a build version string and `CFBundleIdentifier` to a stable reverse-DNS plugin ID. Keep that ID across updates. The model ID identifies the renderer in the game’s catalog and may differ from the plugin ID.
 
+For GitHub projects, use `io.github.<owner>.<repo>` as the plugin bundle ID.
+For example, `mfxswitch/xess-x4r-mfxplugin` produces
+`io.github.mfxswitch.xess-x4r-mfxplugin`. When one repository produces
+multiple plugins, append a stable suffix for each plugin, such as
+`io.github.owner.repo.full` and `io.github.owner.repo.lite`.
+Keep published IDs stable across updates and repository transfers.
+Return the same ID in the plugin ABI. Choose the model ID separately
+using the [model ID rules](MFXSWITCH_REGISTRY.md#upscaler-models).
+
 This example declares a model that uses one shared initializer. List every required [verbatim weight](MFXSWITCH_WEIGHTS.md#verbatim-weights), including ones needed only for certain quality modes. Use the original byte counts and digests in the manifest. Perform any conversion or packing inside the plugin at runtime using the verified bytes returned by the provider.
 
 ```json
