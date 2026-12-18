@@ -59,23 +59,9 @@ static inline std::string legacyWeightName(const std::string &digest) {
     return name + digest;
 }
 
-// Catalog fingerprints allow direct opens when the manifest supplies only a digest.
-static inline std::string catalogFingerprint(const std::string &digest) {
-    if (digest == "a54e552ff69a3f7199861417f7ae461d1f67f636ab532c6ec9d8ea5d2963735a") return "056009e9906edc52";
-    if (digest == "3c42fc6eabfa9b5b1e489df0e9b2f58e3f9fa22048c584f6839bb27d32a0640e") return "c50c122c9bc211ff";
-    if (digest == "4b9898da719dc2dca5dc45fd71dec5f80bdb9886a580fe3038af59efe637d55e") return "3ab7b680cac025fd";
-    if (digest == "4c57292d9963e82dec86134060eef0c2b66214cd1a31a9e9bc73739b5fe2d1d7") return "e2079488e6468028";
-    if (digest == "2b686e4a342f811c1a7b1f91f33616411c9800ea5b932b25bbe331f8fa1b0626") return "abd12bd357ec1a63";
-    if (digest == "20cb44128c9aebdd8cdf3ef05f9b9aee70806fae291435276c19f1f67398b99f") return "92b2a2dcf2f9cd50";
-    if (digest == "cd2184bc24e866b9fec40cfcde65ccaf73928d9a39ebd1efdbfffa6d528aec5f") return "fe9c7433d1c6f744";
-    if (digest == "f90c3ed97e346be6700fb2dde9e8342e285d6f87846bd24921d0c24ab0073491") return "5c09d1e158411663";
-    return {};
-}
-
 static inline std::string weightName(const std::string &digest, std::string fingerprint = {}) {
     auto name = legacyWeightName(digest);
     if (name.empty()) return {};
-    if (fingerprint.empty()) fingerprint = catalogFingerprint(digest);
     if (fingerprint.empty()) return name;
     if (fingerprint.size() != 16 || fingerprint.find_first_not_of("0123456789abcdef") != std::string::npos)
         return {};
@@ -137,6 +123,22 @@ static inline NSData *resolve(NSString *local, const std::string &modelID, size_
         int fd = open(path.fileSystemRepresentation, O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
         if (fd >= 0) return readAndClose(fd, size, digest);
         if (errno != ENOENT) return nil;
+    }
+    // Pre-fingerprint plugins can also use a modern backup restored before
+    // installation. Direct opens above still work where listing is denied.
+    if (fingerprint.empty()) {
+        NSString *prefix = @(legacy.substr(0, legacy.size() - 64).c_str());
+        NSString *suffix = [@"-" stringByAppendingString:@(digest.c_str())];
+        for (NSString *entry in [NSFileManager.defaultManager contentsOfDirectoryAtPath:folder error:nil]) {
+            if (entry.length != prefix.length + 16 + suffix.length ||
+                ![entry hasPrefix:prefix] || ![entry hasSuffix:suffix]) continue;
+            NSString *marker = [entry substringWithRange:NSMakeRange(prefix.length, 16)];
+            if (weightName(digest, marker.UTF8String) != entry.UTF8String) continue;
+            NSString *path = [folder stringByAppendingPathComponent:entry];
+            int fd = open(path.fileSystemRepresentation, O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
+            if (fd >= 0) return readAndClose(fd, size, digest);
+            if (errno != ENOENT) return nil;
+        }
     }
     return nil;
 #else

@@ -20,35 +20,36 @@ Example.mfxplugin/
 Set `CFBundlePackageType` to `BNDL`, `CFBundleExecutable` to the executable filename, `CFBundleVersion` to a build version string and `CFBundleIdentifier` to a stable reverse-DNS plugin ID. Keep that ID across updates. The model ID identifies the renderer in the game’s catalog and may differ from the plugin ID.
 
 For GitHub projects, use `io.github.<owner>.<repo>` as the plugin bundle ID.
-For example, `mfxswitch/xess-x4r-mfxplugin` produces
-`io.github.mfxswitch.xess-x4r-mfxplugin`. When one repository produces
+For example, `example/upscaler` produces
+`io.github.example.upscaler`. When one repository produces
 multiple plugins, append a stable suffix for each plugin, such as
 `io.github.owner.repo.full` and `io.github.owner.repo.lite`.
 Keep published IDs stable across updates and repository transfers.
 Return the same ID in the plugin ABI. Choose the model ID separately
 using the [model ID rules](MFXSWITCH_REGISTRY.md#upscaler-models).
 
-This example declares a model that uses one shared initializer. List every required [verbatim weight](MFXSWITCH_WEIGHTS.md#verbatim-weights), including ones needed only for certain quality modes. Use the original byte counts and digests in the manifest. Perform any conversion or packing inside the plugin at runtime using the verified bytes returned by the provider.
+This example uses the four ASCII bytes `test` as a shared file. The base and reduced-grid plugins can declare the same weight entry. List every required [verbatim weight](MFXSWITCH_WEIGHTS.md#verbatim-weights), including ones needed only for certain quality modes. Use the original byte counts and digests in the manifest. Perform any conversion or packing inside the plugin at runtime using the verified bytes returned by the provider.
 
 ```json
 {
   "schemaVersion": 1,
   "type": "upscaler",
   "abi": 1,
+  "experimental": true,
   "model": {
     "id": "com.example.upscaler.rg",
     "name": "Example RG",
-    "derivedFrom": "mfx.amd.fsr.4.1.1"
+    "derivedFrom": "com.example.upscaler"
   },
   "minimumOSVersion": "26.0",
   "minimumAppleGPUFamily": 7,
   "weights": [
     {
-      "modelID": "mfx.amd.fsr.4.1.1",
-      "fingerprint": "056009e9906edc52",
-      "sha256": "a54e552ff69a3f7199861417f7ae461d1f67f636ab532c6ec9d8ea5d2963735a",
-      "bytes": 131072,
-      "name": "initializers.bin"
+      "modelID": "com.example.upscaler",
+      "fingerprint": "49d6dac7d53cbed6",
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "bytes": 4,
+      "name": "example.bin"
     }
   ]
 }
@@ -56,8 +57,9 @@ This example declares a model that uses one shared initializer. List every requi
 
 * Require the exact schema version, type and ABI above. Ignore unknown optional fields.
 * Use a case-sensitive `model.id` and a nonempty display `model.name`. Follow the [model ID rules](MFXSWITCH_REGISTRY.md#upscaler-models). Use letters, digits, underscores or hyphens in nonempty dot-separated components. Reserve `system` for MetalFX. Optional `derivedFrom` names a different model and never causes an automatic substitution.
+* Optional top-level `experimental` is a JSON Boolean. Omission means `false`. When true, managers should label the plugin as experimental and exclude it from automatic recommendations and default selection. Honor explicit choices, including saved selections, subject to the usual compatibility and weight checks. This flag does not change the plugin ABI or model identity.
 * Optional `minimumOSVersion` is a string of one to three decimal components. Optional `minimumAppleGPUFamily` is a positive integer. Check the corresponding Metal family with `supportsFamily:`. A plugin can still decline an unsupported device or input at encode time.
-* Omitting `weights` means the plugin requires no shared files. Each entry identifies a [weight directory](MFXSWITCH_WEIGHTS.md), a unique lowercase SHA-256 digest and an exact positive byte count. The optional `fingerprint` is the [rolling fingerprint](MFXSWITCH_WEIGHTS.md#rolling-fingerprint) of the installed file. Include it for uncataloged weights so providers can open the current filename directly. Providers can obtain omitted fingerprints from the weight catalog by digest. If neither source provides one, use the legacy lookup order described in [Reading weights](MFXSWITCH_WEIGHTS.md#reading-weights). Both the manifest and the weight callback use the bare digest. The optional `name` is a display hint. Never interpret it as a path. Managers import shared weights separately. Installing a plugin must leave the shared weight store unchanged.
+* Omitting `weights` means the plugin requires no shared files. Each entry identifies a [weight directory](MFXSWITCH_WEIGHTS.md), a unique lowercase SHA-256 digest and an exact positive byte count. The optional `fingerprint` is the [rolling fingerprint](MFXSWITCH_WEIGHTS.md#rolling-fingerprint) of the installed file. Include it so managers can scan containers and providers can open the current filename directly. If a legacy manifest supplies no fingerprint, use the legacy lookup order described in [Reading weights](MFXSWITCH_WEIGHTS.md#reading-weights). Both the manifest and the weight callback use the bare digest. The optional `name` is a display hint. Never interpret it as a path. Managers import shared weights separately. Installing a plugin must leave the shared weight store unchanged.
 
 ## Implement the entry point
 
@@ -74,3 +76,49 @@ Include [MFXSwitchPlugin.h](../src/runtime/MFXSwitchPlugin.h). Export only `mfxs
 Inspect metadata without executing plugin code. Native plugins run with the game’s access. A valid code seal alone does not authenticate a publisher. Managers choose their approval and signing policies.
 
 Publish only verified builds and expose each model ID at most once per provider. Snapshot the available catalog when the provider loads. Existing games can switch among those implementations. Installing, replacing or removing a bundle affects future launches. Keep loaded code, its original resources and verified weights available to running games. Never replace an active bundle in place.
+
+### Optional Sparkle update feeds
+
+Updates are a manager feature. They do not change ABI 1 or require a framework in a game, provider or plugin. A plugin without an update feed remains installable from disk.
+
+Before code signing, put the following [Sparkle settings](https://sparkle-project.org/documentation/) in the plugin’s `Contents/Info.plist`. Use one stable HTTPS appcast URL per plugin ID. Replace the placeholders with the publisher’s URL and base64-encoded 32-byte Ed25519 public key.
+
+```xml
+<key>SUFeedURL</key>
+<string>https://example.org/plugins/full/appcast.xml</string>
+<key>SUPublicEDKey</key>
+<string>PUBLIC_KEY_BASE64</string>
+<key>SUVerifyUpdateBeforeExtraction</key>
+<true/>
+<key>SUAllowsKeyRotationBeforeExtraction</key>
+<false/>
+<key>SUAllowsPackageUpdates</key>
+<false/>
+```
+
+These settings let a manager using Sparkle 2.11 or later require archive verification with the existing key before extraction and disable installer packages. Include them in the initial bundle and every update. The manager controls scheduling and user consent.
+
+1. Increase `CFBundleVersion` for every build. For interoperable comparisons use one to three decimal integers separated by dots, each from 0 through 999999999. Compare components numerically, treating missing components as zero. Use `CFBundleShortVersionString` for an optional display version.
+2. ZIP a single signed `.mfxplugin` at the archive root. Include only directories and regular files. Exclude symlinks, Finder metadata and wrapper directories. Do not include an installer or scripts to run during installation.
+3. Sign the final ZIP with Sparkle’s `sign_update`. Keep the private key outside the bundle and source repository. Publish the ZIP first, then the [Sparkle RSS appcast](https://sparkle-project.org/documentation/publishing/). Use an HTTPS enclosure URL and the signature and byte length returned by the tool.
+
+```xml
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Example Full</title>
+    <item>
+      <sparkle:version>42</sparkle:version>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://example.org/plugins/full/42.zip"
+                 length="123456" type="application/octet-stream"
+                 sparkle:edSignature="ZIP_SIGNATURE_BASE64"/>
+    </item>
+  </channel>
+</rss>
+```
+
+The portable subset uses stable full ZIP releases. Managers may skip channels, deltas and unsupported restrictions. The optional minimum system version is a filter. The signed plugin’s own compatibility requirements still apply.
+
+Managers must use the **installed** plugin’s trusted key to verify the exact archive bytes before extraction. Treat the feed as untrusted, bound downloads, enforce HTTPS through redirects and extract into a private directory. Reject malformed packages and unsafe paths. Validate the extracted bundle and its code signature without loading it. Require the same plugin ID, model ID, key and feed URL, a strictly newer build matching the appcast, and compatibility with the current system. Changes of publisher, key or feed require separate approval through manual installation. Do not silently weaken code signing trust.
+
+Recheck the installed version before activation. If the plugin changed or was removed during download, discard the update. Activate through the provider’s own installation mechanism, including when updating a bundled plugin. Preserve the original app signature and the running games’ snapshots. On failure keep the previous version active. Never import shared weights as a side effect of updating.

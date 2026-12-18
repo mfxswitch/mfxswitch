@@ -101,7 +101,7 @@ Replace the bilinear kernel in `encode` with your model. Validate the model inde
 
 While following the provider’s default, the runtime calls `defaultModel()` on the rendering thread. Return a zero-based catalog index or `UINT32_MAX` for system MetalFX. Keep the callback fast. An explicit model selection bypasses this callback.
 
-For a manager mode outside the public catalog, return `MFXSWITCH_MANAGED_MODEL` and handle that value in `encode`. If you need the original scaler, check that `frame->structSize` covers `context` and that `encodeSystem` is available. Call it once synchronously with the supplied context, command buffer and reset flag, then return `true`.
+For a manager mode outside the public catalog, return `MFXSWITCH_MANAGED_MODEL` and handle that value in `encode`. When the combined catalog is empty, the runtime still follows a provider that supplies `defaultModel`, `encode` and `releaseState`. A bundled model remains the default when only the bundled runtime lists models. If you need the original scaler, check that `frame->structSize` covers `context` and that `encodeSystem` is available. Call it once synchronously with the supplied context, command buffer and reset flag, then return `true`.
 
 ### Denoised upscaling
 

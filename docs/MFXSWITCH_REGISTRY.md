@@ -52,7 +52,9 @@ Use the absolute path on macOS, including in sandboxed games. Earlier previews l
 let registry = URL(fileURLWithPath: "/Library/Application Support/MFXSwitch", isDirectory: true)
 ```
 
-The first manager’s installer creates the registry, `providers/` and `weights/sha256/` with owner `root`, group `admin` and mode `0775`. Subsequent managers running as an administrator can register providers and update the default without a privileged helper. Preserve existing registrations, weights and the default during installation. Standard accounts can read the registry and use the selected provider.
+The installer creates the registry and `providers/` as root-owned directories with mode `0755`. All accounts can read registrations. Register the provider during installation and select it only if `default` is absent. Preserve other registrations, shared weights and any existing default, including a dangling link. Upgrades from an admin-writable registry should remove group write access from both directories.
+
+Changing the default or removing a registration after installation requires administrator authorization. A manager can request authorization for a single operation. Checking the registry at launch needs no prompt. The [shared weight store](MFXSWITCH_WEIGHTS.md#installing-shared-weights) has separate permissions.
 
 Changing the default affects every account. Publish providers from locations that standard accounts cannot modify. A game still needs permission to read the resources and load the selected library.
 
@@ -175,7 +177,7 @@ The `mfx.` prefix is reserved for models that applications can recognize across 
 | `mfx.nvidia.dlss-sr.310.7.0.preset-e` | NVIDIA DLSS Super Resolution, Preset E (CNN), NGX 310.7.0 |
 | `mfx.nvidia.dlss-sr.310.8.0.preset-k` | NVIDIA DLSS Super Resolution, Preset K (transformer), NGX 310.8.0 |
 
-The [weight catalog](mfxswitch_weights.json) uses filenames containing three BIP39 words, a rolling fingerprint and the full SHA-256 as keys under each model ID. See [MFXSwitch Weights](MFXSWITCH_WEIGHTS.md) for the shared directory layout.
+A well-known ID does not imply any particular weight files. Installed plugins declare their requirements in their manifests. See [MFXSwitch Weights](MFXSWITCH_WEIGHTS.md) for the shared directory layout.
 
 ### Choosing a model ID
 
