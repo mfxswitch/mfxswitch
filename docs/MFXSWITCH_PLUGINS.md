@@ -43,6 +43,16 @@ This example uses the four ASCII bytes `test` as a shared file. The base and red
   },
   "minimumOSVersion": "26.0",
   "minimumAppleGPUFamily": 7,
+  "dllSources": {
+    "com.example.upscaler": {
+      "source": "Example SDK",
+      "url": "https://example.com/sdk",
+      "path": "bin/example.dll",
+      "builds": [
+        { "filename": "example.dll", "version": "1.2.0" }
+      ]
+    }
+  },
   "weights": [
     {
       "modelID": "com.example.upscaler",
@@ -60,6 +70,16 @@ This example uses the four ASCII bytes `test` as a shared file. The base and red
 * Optional top-level `experimental` is a JSON Boolean. Omission means `false`. When true, managers should label the plugin as experimental and exclude it from automatic recommendations and default selection. Honor explicit choices, including saved selections, subject to the usual compatibility and weight checks. This flag does not change the plugin ABI or model identity.
 * Optional `minimumOSVersion` is a string of one to three decimal components. Optional `minimumAppleGPUFamily` is a positive integer. Check the corresponding Metal family with `supportsFamily:`. A plugin can still decline an unsupported device or input at encode time.
 * Omitting `weights` means the plugin requires no shared files. Each entry identifies a [weight directory](MFXSWITCH_WEIGHTS.md), a unique lowercase SHA-256 digest and an exact positive byte count. The optional `fingerprint` is the [rolling fingerprint](MFXSWITCH_WEIGHTS.md#rolling-fingerprint) of the installed file. Include it so managers can scan containers and providers can open the current filename directly. If a legacy manifest supplies no fingerprint, use the legacy lookup order described in [Reading weights](MFXSWITCH_WEIGHTS.md#reading-weights). Both the manifest and the weight callback use the bare digest. The optional `name` is a display hint. Never interpret it as a path. Managers import shared weights separately. Installing a plugin must leave the shared weight store unchanged.
+
+### Optional DLL sources
+
+A plugin can provide import guidance in the top-level `dllSources` object. Each key must match a `weights[].modelID` in this manifest. In the example the reduced-grid plugin uses the base model’s weight directory, so the key is `com.example.upscaler`. Plugins sharing a weight set can repeat the same guidance. Managers should show identical entries once.
+
+Each value contains a nonempty `builds` array. Each build requires a `filename` (a DLL basename without directory components). Optional `version` is a display string. Optional `sha256` is the lowercase 64-digit hexadecimal digest of the **entire DLL**. A filename alone is sufficient.
+
+The source object can also include a display label (`source`), an absolute HTTPS link without credentials (`url`) and a display-only hint for locating a DLL inside a distribution (`path`). Treat all fields as publisher-supplied hints. Never resolve paths, fetch URLs automatically or execute DLLs based on these fields. Managers should show the link destination to the user.
+
+Ignore missing or malformed guidance and keys unrelated to declared weights. A DLL need not match a listed filename, version or whole-file digest. Use rolling fingerprints to find candidate bytes and verify each weight’s exact size and SHA-256 as described in [Shared weights](MFXSWITCH_WEIGHTS.md). Guidance has no effect on plugin availability, the plugin ABI or signature requirements.
 
 ## Implement the entry point
 
