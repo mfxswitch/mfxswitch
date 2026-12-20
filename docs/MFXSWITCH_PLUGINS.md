@@ -24,7 +24,9 @@ For example, `example/upscaler` produces
 `io.github.example.upscaler`. When one repository produces
 multiple plugins, append a stable suffix for each plugin, such as
 `io.github.owner.repo.full` and `io.github.owner.repo.lite`.
-Keep published IDs stable across updates and repository transfers.
+Keep IDs stable within a publisher namespace. A fork or transferred project
+publishing under a different repository or domain must choose a new plugin ID.
+See [Publisher matching](#publisher-matching) for Sparkle distribution.
 Return the same ID in the plugin ABI. Choose the model ID separately
 using the [model ID rules](MFXSWITCH_REGISTRY.md#upscaler-models).
 
@@ -142,6 +144,15 @@ The portable subset uses stable full ZIP releases. Managers may skip channels, d
 Managers must use the **installed** plugin’s trusted key to verify the exact archive bytes before extraction. Treat the feed as untrusted, bound downloads, enforce HTTPS through redirects and extract into a private directory. Reject malformed packages and unsafe paths. Validate the extracted bundle and its code signature without loading it. Require the same plugin ID, model ID, key and feed URL, a strictly newer build matching the appcast, and compatibility with the current system. Changes of publisher, key or feed require separate approval through manual installation. Do not silently weaken code signing trust.
 
 Recheck the installed version before activation. If the plugin changed or was removed during download, discard the update. Activate through the provider’s own installation mechanism, including when updating a bundled plugin. Preserve the original app signature and the running games’ snapshots. On failure keep the previous version active. Never import shared weights as a side effect of updating.
+
+### Publisher matching
+
+For network installation and Sparkle updates, bind the plugin’s `CFBundleIdentifier` to the publisher. Check the original discovery appcast URL, the signed bundle’s `SUFeedURL` and the selected ZIP enclosure URL. All three must identify the same publisher. During updates, check the installed feed and enclosure before downloading the ZIP, then verify the replacement’s embedded feed. Use the declared HTTPS URLs before delivery redirects. A CDN redirect does not change the publisher. Compare complete labels and path components case-insensitively for DNS names and GitHub owner and repository names.
+
+- **GitHub.** Reserve `io.github.<owner>.<repo>` and its dot-separated suffixes for release assets of that exact GitHub repository. Both `https://github.com/owner/repo/releases/latest/download/name.mfxplugin.xml` and the corresponding `/releases/download/tag/name.mfxplugin.xml` identify the same repository. Publish the ZIP at a versioned release URL. A fork at `other/repo` uses `io.github.other.repo` and its own update feed. Reject ambiguous paths, including traversal components or encoded path separators. Other ID prefixes cannot claim GitHub release assets.
+- **Other publishers.** Use the registrable domain of the HTTPS host, including the private rules in the [Public Suffix List](https://publicsuffix.org/list/). Reverse its DNS labels to form the required ID prefix. Accept that prefix alone or followed by a dot and a plugin suffix. For example, `uk.co.example.renderer.lite` can use `example.co.uk` and `cdn.example.co.uk`. A public suffix alone, an IP address or an unrelated domain cannot identify the publisher.
+
+Reject a mismatch on URL installation or update. Managers may still install local files with arbitrary valid IDs. Keep manual installation and use available when a feed fails publisher matching, and disable network updates from that feed. A matching namespace does not authenticate a signer. Keep the signature, identity, version and approval checks above. A change of publisher namespace requires a separate installation, even when the model ID stays the same.
 
 ### Optional GitHub plugin discovery
 
