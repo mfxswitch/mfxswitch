@@ -1,6 +1,6 @@
 # Upscaler plugins for macOS
 
-**Draft, plugin ABI 1.** An upscaler plugin supplies one temporal upscaling model to a [provider](MFXSWITCH_PROVIDER.md). Support is optional. The manager installs and updates the plugin for its own provider. Games use the ordinary Runtime SDK model list and selection calls. A game can use a plugin upscaler alongside the provider’s frame generator.
+**Draft, manifest schemas 1 and 2, plugin ABI 1.** An upscaler plugin supplies one temporal upscaling model to a [provider](MFXSWITCH_PROVIDER.md). Support is optional. The manager installs and updates the plugin for its own provider. Games use the ordinary Runtime SDK model list and selection calls. A game can use a plugin upscaler alongside the provider’s frame generator.
 
 There is no shared plugin directory or plugin registration in MFXSwitch. Two managers can install different versions independently. A plugin never installs MetalFX hooks or selects the default provider.
 
@@ -34,7 +34,7 @@ This example uses the four ASCII bytes `test` as a shared file. The base and red
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "type": "upscaler",
   "abi": 1,
   "experimental": true,
@@ -67,7 +67,13 @@ This example uses the four ASCII bytes `test` as a shared file. The base and red
 }
 ```
 
-* Require the exact schema version, type and ABI above. Ignore unknown optional fields.
+### Manifest compatibility
+
+Use `schemaVersion: 2` for new releases that should only install on managers with schema 2 support. Schema 1 and schema 2 use the same fields and plugin ABI 1. The version change allows publishers to exclude older readers that reject unfamiliar schemas. It requires no new binary exports or changes to model IDs.
+
+Managers and providers implementing schema 2 must continue to accept valid schema 1 plugins. Apply the same checks to local files, downloads, updates and installed plugins. Reject unsupported manifests before installing or loading code. If an update is incompatible, keep the previously active plugin.
+
+* Require an integer `schemaVersion` of 1 or 2, the string `"upscaler"` for `type` and an integer `abi` of 1. Reject missing values, booleans, floating-point numbers and numeric strings for both version fields. Ignore unknown optional fields.
 * Use a case-sensitive `model.id` and a nonempty display `model.name`. Follow the [model ID rules](MFXSWITCH_REGISTRY.md#upscaler-models). Use letters, digits, underscores or hyphens in nonempty dot-separated components. Reserve `system` for MetalFX. Optional `derivedFrom` names a different model and never causes an automatic substitution.
 * Optional top-level `experimental` is a JSON Boolean. Omission means `false`. When true, managers should label the plugin as experimental and exclude it from automatic recommendations and default selection. Honor explicit choices, including saved selections, subject to the usual compatibility and weight checks. This flag does not change the plugin ABI or model identity.
 * Optional `minimumOSVersion` is a string of one to three decimal components. Optional `minimumAppleGPUFamily` is a positive integer. Check the corresponding Metal family with `supportsFamily:`. A plugin can still decline an unsupported device or input at encode time.
