@@ -11,6 +11,7 @@ There is no shared plugin directory or plugin registration in MFXSwitch. Two man
 ```text
 Example.mfxframegen/
   Contents/
+    Info.plist            (optional, for updates)
     MacOS/Generator
     Resources/manifest.json
 ```
@@ -139,6 +140,24 @@ The setup describes the device, output size, texture formats and command buffer 
 If the table has no `prepare`, `encode` can be called right away.
 
 Loaded images stay mapped until the process exits, and two versions of a plugin can be loaded together. Objective-C class names are global to the process, so make them unique to each build or avoid defining classes.
+
+## Publish updates
+
+Updates are optional and handled by the manager. A generator without update settings can still be installed from disk.
+
+Add `Contents/Info.plist` with these keys, then sign the whole bundle:
+
+| Key | Value |
+| --- | --- |
+| `CFBundleIdentifier` | The manifest `id`. |
+| `CFBundleExecutable` | `Generator` |
+| `CFBundlePackageType` | `BNDL` |
+| `CFBundleName` | The display name. |
+| `CFBundleVersion` | The build number. Increase it for every release. The manifest `version` is only shown to players. |
+
+Include the five Sparkle settings from [Optional Sparkle update feeds](MFXSWITCH_PLUGINS.md#optional-sparkle-update-feeds). The rules there for build numbers, archives, signatures and appcasts apply, and so does [publisher matching](MFXSWITCH_PLUGINS.md#publisher-matching). Put a single `.mfxframegen` bundle in the ZIP and name the feed `<name>.mfxframegen.xml`. A generator released from `https://github.com/owner/repo` uses the ID `io.github.owner.repo` or adds a suffix to it.
+
+An update must keep the plugin ID, key and feed URL, and have a higher build number. A stable generator can’t update to an experimental one. The manager keeps the current version if any check fails. An updated generator stays selected, so running games can switch to it without a restart.
 
 ## Compatibility
 
